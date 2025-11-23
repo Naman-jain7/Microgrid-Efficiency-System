@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surveillance & Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/surveillance.css' %}">
+</head>
+<body>
+
+    <!-- Navbar Container --><div class="navbar-container">
+        <nav class="navbar">
+            <a href="{% url 'home' %}" class="nav-link">Home</a>
+            <a href="{% url 'dashboard' %}" class="nav-link" style="color: var(--accent-green); font-weight: bold;">Dashboard</a>
+            
+            <!-- Logo Image Placeholder --><div class="nav-logo">
+                <img src="{% static 'images/logo.png' %}" alt="Logo">
+            </div>
+
+            <a href="{% url 'about' %}" class="nav-link">About</a>
+        </nav>
+    </div>
+
+    <!-- Main Content Wrapper --><div class="main-wrapper">
+        <h1 class="page-title">Surveillance</h1>
+
+        <!-- Content Sections: Input (Drag & Drop) and Output (Images) --><div class="content-sections">
+
+            <!-- Input Section: Drag & Drop / File Selector --><div class="section-card">
+                <h3>Upload Image for Analysis</h3>
+                <form id="image-upload-form" method="POST" enctype="multipart/form-data" action="/process_image/">
+                    {% csrf_token %} <!-- For Django forms --><div id="drop-area" class="drop-area">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p>Drag & Drop your image here</p>
+                        <p>or</p>
+                        <input type="file" id="fileInput" name="image" accept="image/*">
+                        <label for="fileInput" class="upload-button">Select File</label>
+                        <p id="fileName" class="uploaded-file-name"></p>
+                    </div>
+                    <button type="submit" class="process-button">Process Image</button>
+                </form>
+            </div>
+
+            <!-- Output Section: Original Image & Heatmap --><div class="section-card">
+                <h3>Analysis Results</h3>
+                <div class="output-images-container">
+                    <div class="output-image-wrapper">
+                        <img id="originalImageOutput" src="https://via.placeholder.com/300x200/222222/AAAAAA?text=Original+Image" alt="Original Uploaded Image">
+                        <p class="output-image-label">Original Image</p>
+                    </div>
+                    <div class="output-image-wrapper">
+                        <img id="heatmapImageOutput" src="https://via.placeholder.com/300x200/660000/FFCCCC?text=Heatmap+Output" alt="Heatmap Output">
+                        <p class="output-image-label">Heatmap Output</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('fileName');
+        const originalImageOutput = document.getElementById('originalImageOutput');
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false); // Prevent drop on whole body
+        });
+
+        function preventDefaults (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Highlight drop area when dragging over
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropArea.classList.add('highlight');
+        }
+
+        function unhighlight() {
+            dropArea.classList.remove('highlight');
+        }
+
+        // Handle dropped files
+        dropArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        // Handle selected files from input
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                fileInput.files = files; // Assign to hidden input for form submission
+                fileNameDisplay.textContent = `Selected: ${file.name}`;
+                previewFile(file);
+            }
+        }
+
+        function previewFile(file) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function() {
+                originalImageOutput.src = reader.result;
+            }
+        }
+
+        // Optional: Reset button for form if needed
+        // document.getElementById('image-upload-form').addEventListener('submit', function() {
+        //     // You might want to clear previews or reset the form after submission
+        // });
+    </script>
+
+</body>
+</html>

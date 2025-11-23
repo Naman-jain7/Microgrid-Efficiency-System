@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Microgrids</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+<body>
+
+    <!-- Navbar Container -->
+    <div class="navbar-container">
+        <nav class="navbar">
+            <!-- Left Links -->
+            <div class="nav-links">
+                <a href="{% url 'home' %}" class="nav-item">Home</a>
+                <a href="{% url 'dashboard' %}" class="nav-item">Dashboard</a>
+            </div>
+
+            <!-- Center Logo -->
+            <div class="nav-logo">
+                <!-- Replace 'logo.png' with your actual image file -->
+                <!-- Using a placeholder image service for demonstration -->
+                <img src="{% static 'images/logo.png' %}" alt="Logo">
+            </div>
+
+            <!-- Right Link -->
+            <div class="nav-links">
+                <a href="{% url 'about' %}" class="nav-item">About</a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main class="hero-section">
+        <h1 class="hero-title">Hola! Guest</h1>
+        
+        <p class="hero-subtitle">
+            From Energy Generation to Intelligent Visualization:<br>
+            Reliable Microgrids for Rural Areas
+        </p>
+
+        <a href="{% url 'login' %}" class="btn-start">Get Started</a>
+    </main>
+
+</body>
+</html>

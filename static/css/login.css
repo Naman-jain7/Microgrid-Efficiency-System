@@ -1,0 +1,123 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    /* ensure no scroll */
+    background: linear-gradient(to bottom, #000000 0%, #0c2b1c 40%, #2f6f4f 100%);
+    font-family: Arial, sans-serif;
+}
+
+.navbar {
+    position: absolute;
+    top: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 5;
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 8px 30px;
+    border-radius: 40px;
+    border: 1px solid #8aff9f;
+    backdrop-filter: blur(6px);
+}
+
+.nav-item {
+    color: white;
+    margin: 0 20px;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+
+.nav-logo {
+    width: 32px;
+    height: 32px;
+    margin: 0 20px;
+}
+
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 40px 50px;
+    width: 420px;
+    border-radius: 18px;
+    backdrop-filter: blur(8px);
+    color: white;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.card h1 {
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+.card p {
+    color: #cccccc;
+    margin-bottom: 25px;
+}
+
+.input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 1rem;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 1px solid #8aff9f;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(to bottom, #000000, #2f6f4f);
+    transition: 0.3s ease;
+}
+
+.btn:hover {
+    background: linear-gradient(to bottom, #2f6f4f, #000000);
+}
+
+.links {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.forgot {
+    color: #c7ff8e;
+    text-decoration: none;
+}
+
+.register {
+    margin-top: 20px;
+    color: #ffffffad;
+}
+
+.register a {
+    color: #c7ff8e;
+    text-decoration: none;
+}

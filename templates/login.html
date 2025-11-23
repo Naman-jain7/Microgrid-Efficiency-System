@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="{% static "css/login.css" %}" />
+</head>
+<body>
+    <header class="navbar">
+    <div class="nav-container">
+    <a href="{% url "home" %}" class="nav-item">Home</a>
+    <a href="{% url 'dashboard' %}" class="nav-item">Dashboard</a>
+    <img src="{% static "images/logo.png" %}" class="nav-logo" />
+    <a href="{% url "about" %}" class="nav-item">About</a>
+    </div>
+    </header>
+
+
+    <section class="container">
+    <div class="card">
+    <h1>Welcome Back</h1>
+    <p>Please login to your account</p>
+
+
+    <form method="POST" action="{% url "login" %}">
+        {% csrf_token %}
+    <input type="email" placeholder="Email" class="input" name="email" required/>
+    <input type="password" placeholder="Password" class="input" name="password" required/>
+
+
+    <button class="btn" type="submit">Login</button>
+
+
+    <div class="links">
+    <a href="{% url "forgot-password" %}" class="forgot">Forgot Password?</a>
+    </div>
+
+
+    <p class="register">Don't have an account? <a href="{% url "signup" %}">Register</a></p>
+    </form>
+    </div>
+    </section>
+
+    {% if messages %}
+    <script>
+        {% for m in messages %}
+            alert("{{ m }}");
+        {% endfor %}
+    </script>
+    {% endif %}
+</body>
+</html>

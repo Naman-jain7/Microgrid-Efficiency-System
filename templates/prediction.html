@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Forecasting</title>
+    <!-- Using Chart.js for the graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/prediction.css' %}">
+</head>
+<body>
+
+    <div class="navbar-container">
+        <nav class="navbar">
+            <a href="{% url 'home' %}" class="nav-link">Home</a>
+            <a href="{% url 'dashboard' %}" class="nav-link" style="color: var(--accent-green); font-weight: bold;">Dashboard</a>
+            
+            <div class="nav-logo">
+                <img src="{% static 'images/logo.png' %}" alt="Logo">
+            </div>
+
+            <a href="{% url 'about' %}" class="nav-link">About</a>
+        </nav>
+    </div>
+
+    <div class="main-wrapper">
+        <h1 class="page-title">Energy Forecasting</h1>
+
+        <!-- Top Cards Row -->
+        <div class="stats-grid">
+            <!-- Solar Card -->
+            <div class="stat-card card-solar">
+                <div class="card-header">
+                    <i class="fas fa-sun"></i> Current Solar
+                </div>
+                <div class="card-details">
+                    <p>1936 W</p>
+                    <small>Power Generation</small>
+                </div>
+            </div>
+
+            <!-- Load Card -->
+            <div class="stat-card card-load">
+                <div class="card-header">
+                    <i class="fas fa-bolt"></i> Current Load
+                </div>
+                <div class="card-details">
+                    <p>1296 W</p>
+                    <small>Power Consumption</small>
+                </div>
+            </div>
+
+            <!-- Prediction Card (Replaces the button) -->
+            <div class="stat-card card-prediction">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i> Next Hour Prediction
+                </div>
+                <div class="card-details">
+                    <p>640 W</p>
+                    <small>Net Energy Forecast</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Section -->
+        <div class="graph-container">
+            <canvas id="forecastingChart"></canvas>
+            <p class="legend-label">← Solar (W)</p>
+        </div>
+    </div>
+
+    <!-- Script to handle Graph Data -->
+    <script>
+        // --- Backend Data Placeholder ---
+        // This function should be replaced by a fetch() call to your Django API
+        async function fetchGraphData() {
+            // Hardcoded simulation of Solar and Load forecast data over time
+            const labels = [
+                '11:30 am', '11:37 am', '11:43 am', '11:49 am', '11:55 am', 
+                '12:05 pm', '12:10 pm', '12:15 pm', '12:20 pm', '12:26 pm'
+            ];
+            
+            const solarForecast = [1600, 2200, 1500, 1900, 1200, 1800, 1550, 2050, 1700, 1100];
+            const loadForecast = [1500, 1200, 1600, 1200, 1300, 1100, 1400, 1350, 1600, 1400];
+            
+            return {
+                labels: labels,
+                solar: solarForecast,
+                load: loadForecast
+            };
+        }
+
+        // Initialize Chart
+        async function initChart() {
+            const data = await fetchGraphData();
+            
+            const ctx = document.getElementById('forecastingChart').getContext('2d');
+            
+            // Create Gradient for the area under the curve
+            let solarGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            solarGradient.addColorStop(0, 'rgba(255, 204, 51, 0.4)'); // Yellow
+            solarGradient.addColorStop(1, 'rgba(255, 204, 51, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Solar Forecast (W)',
+                            data: data.solar,
+                            borderColor: '#ffcc33',
+                            backgroundColor: solarGradient,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ffcc33',
+                            pointRadius: 5,
+                            fill: true,
+                            tension: 0.4,
+                            order: 1
+                        }
+                        /* Load data is not displayed on the graph in the image, 
+                           but kept here commented out if you need to add it later.
+                        {
+                            label: 'Load Forecast (W)',
+                            data: data.load,
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#00d4ff',
+                            pointRadius: 4,
+                            tension: 0.4,
+                            order: 2
+                        }
+                        */
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // Hidden as per the image design
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 2200,
+                            ticks: {
+                                color: '#aaa',
+                                stepSize: 550,
+                                callback: function(value) { return value === 0 ? '0' : value; }
+                            },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#aaa' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load the chart
+        initChart();
+    </script>
+
+</body>
+</html>
