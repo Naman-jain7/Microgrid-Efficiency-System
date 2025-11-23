@@ -1,17 +1,43 @@
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from users.models import User
+
 import os
 from PIL import Image
 import numpy as np
+from tensorflow.keras.models import load_model # type: ignore
+from tensorflow.keras import backend as K # type: ignore
+from io import BytesIO
+import cv2
+from ml.cnn.predict import predict_img
 
+IMG_SIZE = (224,224)
 try:
-    from tensorflow.keras.models import load_model
-    from tensorflow.keras import backend as K
+    MODEL_PATH = 'ml/cnn/convnext_best.keras'
+    print(f"Attempting to load model from: {MODEL_PATH}")
+    GLOBAL_MODEL = load_model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
+    if GLOBAL_MODEL:
+        print("model loaded")
+    else:
+        print(f"model not found as {MODEL_PATH}")
+except ImportError:
+    print("tensorflow not installed")
+    GLOBAL_MODEL=None
+except Exception as e:
+    print("error loading the model")
+    GLOBAL_MODEL=None
     
-    # load model
-    MODEL_PATH = 'ml/cnn/convnext'
-except:
-    pass
+def process_img(request):
+    if request.method=="POST":
+        if "image" not in request.FILES:
+            return HttpResponse("no image uploaded")
+        img_file = request.FILES["image"]
+        img = Image.open(img_file).convert("RGB")
+        img = img.resize(IMG_SIZE)
+        pred = predict_img(img)
+        predicted_class = np.argmax(pred, axis=1)[0]
+        return HttpResponse(f"prediction: {predicted_class}")
+    return HttpResponse("invalid request method")
 
 def verify_login(request):
     user_id = request.session.get('user_id')
@@ -40,7 +66,6 @@ def notifications(request):
     if redirect_response:
         return redirect_response
     return render(request,'notification.html',{'user':user})
-
 
 def predictions(request):
     user, redirect_response = verify_login(request)
