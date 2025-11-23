@@ -5,7 +5,7 @@ from users.models import User
 import os
 from PIL import Image
 import numpy as np
-from tensorflow.keras.models import load_model # type: ignore
+from keras.models import load_model # type: ignore
 from tensorflow.keras import backend as K # type: ignore
 from io import BytesIO
 import cv2
@@ -13,7 +13,7 @@ from ml.cnn.predict import predict_img
 
 IMG_SIZE = (224,224)
 try:
-    MODEL_PATH = 'ml/cnn/convnext_best.keras'
+    MODEL_PATH = r'ml/cnn/convnext_best.keras'
     print(f"Attempting to load model from: {MODEL_PATH}")
     GLOBAL_MODEL = load_model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
     if GLOBAL_MODEL:
@@ -32,10 +32,16 @@ def process_img(request):
         if "image" not in request.FILES:
             return HttpResponse("no image uploaded")
         img_file = request.FILES["image"]
+        
         img = Image.open(img_file).convert("RGB")
         img = img.resize(IMG_SIZE)
+        
+        img_array = np.array(img)/255.0
+        img_array = np.expand_dims(img_array, axis=0)
+        
         pred = predict_img(img)
         predicted_class = np.argmax(pred, axis=1)[0]
+        
         return HttpResponse(f"prediction: {predicted_class}")
     return HttpResponse("invalid request method")
 
