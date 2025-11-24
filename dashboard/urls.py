@@ -7,6 +7,4 @@ urlpatterns = [
     path('surveillance/',views.surveillance, name='surveillance'),
     path('notifications/',views.notifications, name='notifications'),
     path('predictions/',views.predictions, name='prediction'),
-    
-    path('process_image/',views.process_img, name='process_image'),
 ]

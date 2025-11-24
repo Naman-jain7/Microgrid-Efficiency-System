@@ -30,7 +30,7 @@
 
             <!-- Input Section: Drag & Drop / File Selector --><div class="section-card">
                 <h3>Upload Image for Analysis</h3>
-                <form id="image-upload-form" method="POST" enctype="multipart/form-data" action="/process_image/">
+                <form id="image-upload-form" method="POST" enctype="multipart/form-data" action="{% url 'surveillance' %}">
                     {% csrf_token %} <!-- For Django forms --><div id="drop-area" class="drop-area">
                         <i class="fas fa-cloud-upload-alt upload-icon"></i>
                         <p>Drag & Drop your image here</p>

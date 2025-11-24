@@ -1,6 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from users.models import User
+from backend.notification import send_email
 
 import os
 from PIL import Image
@@ -10,6 +11,8 @@ from tensorflow.keras import backend as K # type: ignore
 from io import BytesIO
 import cv2
 from ml.cnn.predict import predict_img
+
+LABEL_MAP = {0:'Bird drop', 1:'Clean',2:'Dusty',3:'Electrical Damage',4:'Physical Damage',5:'Snow-Covered'}
 
 IMG_SIZE = (224,224)
 try:
@@ -26,24 +29,6 @@ except ImportError:
 except Exception as e:
     print("error loading the model")
     GLOBAL_MODEL=None
-    
-def process_img(request):
-    if request.method=="POST":
-        if "image" not in request.FILES:
-            return HttpResponse("no image uploaded")
-        img_file = request.FILES["image"]
-        
-        img = Image.open(img_file).convert("RGB")
-        img = img.resize(IMG_SIZE)
-        
-        img_array = np.array(img)/255.0
-        img_array = np.expand_dims(img_array, axis=0)
-        
-        pred = predict_img(img)
-        predicted_class = np.argmax(pred, axis=1)[0]
-        
-        return HttpResponse(f"prediction: {predicted_class}")
-    return HttpResponse("invalid request method")
 
 def verify_login(request):
     user_id = request.session.get('user_id')
@@ -65,7 +50,25 @@ def surveillance(request):
     user, redirect_response = verify_login(request)
     if redirect_response:
         return redirect_response
-    return render(request,'surveillance.html',{'user':user})
+    
+    result = None
+    
+    if request.method=="POST" and "image" in request.FILES:        
+        img_file = request.FILES["image"]
+        
+        img = Image.open(img_file).convert("RGB")
+        img = img.resize(IMG_SIZE)
+        
+        img_array = np.array(img, dtype=np.float32)
+        img_array = np.expand_dims(img_array, axis=0)
+        
+        pred = predict_img(img_array)
+        predicted_class = np.argmax(pred, axis=1)[0]
+        
+        result = LABEL_MAP[predicted_class]
+        send_email(user.email, result)
+        print(f"Subject: Panel Status\n\nYour panel status is: {result}")
+    return render(request,'surveillance.html',{'user':user, 'result':result})
 
 def notifications(request):
     user, redirect_response = verify_login(request)
