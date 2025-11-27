@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from users.models import User
-from backend.notification import send_email
+from backend.notification import send_msg
 
 import os
 from PIL import Image
@@ -15,20 +15,7 @@ from ml.cnn.predict import predict_img
 LABEL_MAP = {0:'Bird drop', 1:'Clean',2:'Dusty',3:'Electrical Damage',4:'Physical Damage',5:'Snow-Covered'}
 
 IMG_SIZE = (224,224)
-try:
-    MODEL_PATH = r'ml/cnn/convnext_best.keras'
-    print(f"Attempting to load model from: {MODEL_PATH}")
-    GLOBAL_MODEL = load_model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
-    if GLOBAL_MODEL:
-        print("model loaded")
-    else:
-        print(f"model not found as {MODEL_PATH}")
-except ImportError:
-    print("tensorflow not installed")
-    GLOBAL_MODEL=None
-except Exception as e:
-    print("error loading the model")
-    GLOBAL_MODEL=None
+
 
 def verify_login(request):
     user_id = request.session.get('user_id')
@@ -53,7 +40,22 @@ def surveillance(request):
     
     result = None
     
-    if request.method=="POST" and "image" in request.FILES:        
+    if request.method=="POST" and "image" in request.FILES:
+        try:
+            MODEL_PATH = r'ml/cnn/convnext_best.keras'
+            print(f"Attempting to load model from: {MODEL_PATH}")
+            GLOBAL_MODEL = load_model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
+            if GLOBAL_MODEL:
+                print("model loaded")
+            else:
+                print(f"model not found as {MODEL_PATH}")
+        except ImportError:
+            print("tensorflow not installed")
+            GLOBAL_MODEL=None
+        except Exception as e:
+            print("error loading the model")
+            GLOBAL_MODEL=None
+
         img_file = request.FILES["image"]
         
         img = Image.open(img_file).convert("RGB")
@@ -66,8 +68,8 @@ def surveillance(request):
         predicted_class = np.argmax(pred, axis=1)[0]
         
         result = LABEL_MAP[predicted_class]
-        send_email(user.email, result)
         print(f"Subject: Panel Status\n\nYour panel status is: {result}")
+        send_msg(f"{os.getenv("PHONE_NUM")}", f"Your panel status is: {result}")
     return render(request,'surveillance.html',{'user':user, 'result':result})
 
 def notifications(request):
