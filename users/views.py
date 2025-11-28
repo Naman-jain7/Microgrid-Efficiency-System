@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 
 def home(request):
-    return render(request, 'home2.html')
+    return render(request, 'home.html')
 
 def signup(request):
     if request.method=='POST':
