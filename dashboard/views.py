@@ -9,8 +9,6 @@ from backend.utils import get_temp
 import os
 from PIL import Image
 import numpy as np
-from keras.models import load_model # type: ignore
-from tensorflow.keras import backend as K # type: ignore
 from io import BytesIO
 import cv2
 from ml.cnn.predict import predict_img
@@ -47,6 +45,8 @@ def surveillance(request):
     
     if request.method=="POST" and "image" in request.FILES:
         try:
+            from keras.models import load_model # type: ignore
+            from tensorflow.keras import backend as K # type: ignore
             MODEL_PATH = r'ml/cnn/convnext_best.keras'
             print(f"Attempting to load model from: {MODEL_PATH}")
             GLOBAL_MODEL = load_model(MODEL_PATH) if os.path.exists(MODEL_PATH) else None

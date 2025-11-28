@@ -1,4 +1,5 @@
 .env
 helper.txt
 __pycache__/
-ml
+ml/
+PyWhatKit_DB.txt
