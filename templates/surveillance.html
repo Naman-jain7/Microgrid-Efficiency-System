@@ -19,7 +19,7 @@
                 <img src="{% static 'images/logo.png' %}" alt="Logo">
             </div>
 
-            <a href="{% url 'about' %}" class="nav-link">About</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
         </nav>
     </div>
 
@@ -124,11 +124,119 @@
             }
         }
 
-        // Optional: Reset button for form if needed
+        {% comment %} // Optional: Reset button for form if needed
         // document.getElementById('image-upload-form').addEventListener('submit', function() {
         //     // You might want to clear previews or reset the form after submission
-        // });
+        // }); {% endcomment %}
     </script>
+
+
+
+
+
+
+
+
+    {% comment %} <script>
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDisplay = document.getElementById('fileName');
+    const originalImageOutput = document.getElementById('originalImageOutput');
+    const form = document.getElementById('image-upload-form');
+
+    /* ----------------------------------------------------------
+       BASIC DRAG & DROP HANDLING
+    ----------------------------------------------------------- */
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'), false);
+    });
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFiles(files);
+    }
+
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+        if (files.length > 0) {
+            const file = files[0];
+            fileInput.files = files;
+            fileNameDisplay.textContent = `Selected: ${file.name}`;
+            previewFile(file);
+        }
+    }
+
+    function previewFile(file) {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onloadend = function () {
+            originalImageOutput.src = reader.result;
+        };
+    }
+
+    /* ----------------------------------------------------------
+       AUTO–LOAD IMAGE FROM SERVER (every 30 seconds)
+       This will fetch media/latest.jpg (or whatever path you use),
+       inject it into <input type="file">, preview it, and auto-submit.
+    ----------------------------------------------------------- */
+
+    async function autoProcess() {
+
+        try {
+            // Fetch the latest image from your server
+            const response = await fetch("/media/uploads/latest.jpg?" + Date.now());
+
+            if (!response.ok) {
+                console.log("Latest image not found yet.");
+                return;
+            }
+
+            const blob = await response.blob();
+            const file = new File([blob], "latest.jpg", { type: blob.type });
+
+            // Inject into <input type="file">
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            fileInput.files = dt.files;
+
+            // Update UI preview
+            previewFile(file);
+            fileNameDisplay.textContent = "Auto-loaded: latest.jpg";
+
+            // Auto-submit form
+            form.submit();
+
+        } catch (err) {
+            console.log("AutoProcess Error:", err);
+        }
+    }
+
+    // Run every 30 seconds (30000 ms)
+    setInterval(autoProcess, 30000);
+
+</script> {% endcomment %}
+
 
 </body>
 </html>

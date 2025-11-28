@@ -1,7 +1,10 @@
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from users.models import User
 from backend.notification import send_msg
+from backend.database import add_notification
+from backend.utils import get_temp
 
 import os
 from PIL import Image
@@ -31,7 +34,9 @@ def dashboard(request):
     user, redirect_response = verify_login(request)
     if redirect_response:
         return redirect_response
-    return render(request,'dashboard.html',{'user':user, 'user_name':user.full_name+"'s"})
+    
+    temp = round(get_temp(),1)
+    return render(request,'dashboard.html',{'user':user, 'user_name':user.full_name+"'s", 'temp':temp})
 
 def surveillance(request):
     user, redirect_response = verify_login(request)
@@ -68,18 +73,28 @@ def surveillance(request):
         predicted_class = np.argmax(pred, axis=1)[0]
         
         result = LABEL_MAP[predicted_class]
-        print(f"Subject: Panel Status\n\nYour panel status is: {result}")
-        send_msg(f"{os.getenv("PHONE_NUM")}", f"Your panel status is: {result}")
+        # print(f"Subject: Panel Status\n\nYour panel status is: {result}")
+        add_notification(user,
+            title='System Alert',
+            text=f"⚠️Alert User: State Suspected at the panel at your location is: {result}",
+            status=result,
+            timestamp=timezone.now().strftime('%Y-%m-%d %H:%M:%S')
+        )
+        send_msg(os.getenv("PHONE_NUM"), f"⚠️Alert User: State Suspected at the panel at your location is: {result}")
     return render(request,'surveillance.html',{'user':user, 'result':result})
 
 def notifications(request):
     user, redirect_response = verify_login(request)
     if redirect_response:
         return redirect_response
-    return render(request,'notification.html',{'user':user})
+    
+    recent_5 = user.notifications[:5]
+    context = {'user':user, 'notifications': recent_5}
+    return render(request,'notifications.html', context)
 
 def predictions(request):
     user, redirect_response = verify_login(request)
     if redirect_response:
         return redirect_response
+    
     return render(request,'prediction.html',{'user':user})

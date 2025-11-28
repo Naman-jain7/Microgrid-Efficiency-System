@@ -29,6 +29,6 @@ def send_msg(num, msg):
     client.messages.create(
         body=msg,
         from_=FROM_NUMBER,
-        to=f"whatsapp:{num}"
+        to=num
     )
     print("message sent!")
