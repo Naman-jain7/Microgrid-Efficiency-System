@@ -1,21 +1,59 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from users.models import User
 from backend.notification import send_msg
 from backend.database import add_notification
 from backend.utils import get_temp
+from django.conf import settings
 
 import os
 from PIL import Image
 import numpy as np
 from io import BytesIO
 import cv2
+import csv
 from ml.cnn.predict import predict_img
 
 LABEL_MAP = {0:'Bird drop', 1:'Clean',2:'Dusty',3:'Electrical Damage',4:'Physical Damage',5:'Snow-Covered'}
 
 IMG_SIZE = (224,224)
+
+def get_chart_data(request):
+    csv_file_path = os.path.join(settings.BASE_DIR, 'ml', 'time_series', 'dataset.csv')
+    
+    START_ROW = 33 
+    END_ROW = 43
+    labels = []
+    load_data = []
+    solar_data = []
+    
+    try:
+        with open(csv_file_path, 'r', newline='') as file:
+            reader = csv.reader(file)
+            
+            for i, row in enumerate(reader):
+                if START_ROW <= i <= END_ROW:
+                    # Assuming your CSV columns are: Label (Time), Load, Solar
+                    # Adjust these indices (0, 1, 2) based on your actual CSV structure
+                    if len(row) >= 3:
+                        labels.append(row[0]) # e.g., '08:00'
+                        # Convert data points to appropriate numeric types
+                        load_data.append(float(row[1])) # e.g., 1200
+                        solar_data.append(float(row[2])) # e.g., 1600
+
+        # Construct the response object
+        data = {
+            'labels': labels,
+            'load': load_data,
+            'solar': solar_data
+        }
+        return JsonResponse(data)
+        
+    except FileNotFoundError:
+        return JsonResponse({'error': 'CSV file not found.'}, status=404)
+    except Exception as e:
+        return JsonResponse({'error': f'An error occurred: {e}'}, status=500)
 
 
 def verify_login(request):

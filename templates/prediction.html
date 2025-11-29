@@ -76,14 +76,15 @@
     <script>
         // --- Backend Data Placeholder ---
         // This function should be replaced by a fetch() call to your Django API
-        async function fetchGraphData() {
+        async function fetchGraph() {
             // Hardcoded simulation of Solar and Load forecast data over time
             const labels = [
-                '11:30 am', '11:37 am', '11:43 am', '11:49 am', '11:55 am', 
-                '12:05 pm', '12:10 pm', '12:15 pm', '12:20 pm', '12:26 pm'
+                '8:00', '8:15', '8:30', '8:45', '9:00', 
+                '9:15', '9:30', '9:45', '10:00', '10:15',
+                '10:30', '10:45', '11:00'
             ];
             
-            const solarForecast = [1600, 2200, 1500, 1900, 1200, 1800, 1550, 2050, 1700, 1100];
+            const solarForecast = [3268.6316, 2653.3828, 3122.4805, 1577.3728, 6649.1875, 15496.171, 14224.828, 13882.253, 11702.354, 11231.537, 16946.586, 14858.514, 16597.672];
             const loadForecast = [1500, 1200, 1600, 1200, 1300, 1100, 1400, 1350, 1600, 1400];
             
             return {
@@ -95,7 +96,7 @@
 
         // Initialize Chart
         async function initChart() {
-            const data = await fetchGraphData();
+            const data = await fetchGraph();
             
             const ctx = document.getElementById('forecastingChart').getContext('2d');
             
@@ -152,11 +153,11 @@
                     scales: {
                         y: {
                             min: 0,
-                            max: 2200,
+                            max: 18000,
                             ticks: {
                                 color: '#aaa',
-                                stepSize: 550,
-                                callback: function(value) { return value === 0 ? '0' : value; }
+                                stepSize: 3500,
+                                callback: function(value) { return value === 0 ? '0' : Math.round(value); }
                             },
                             grid: { color: 'rgba(255,255,255,0.1)' }
                         },
