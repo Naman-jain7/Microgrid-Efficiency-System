@@ -37,10 +37,10 @@ def get_chart_data(request):
                     # Assuming your CSV columns are: Label (Time), Load, Solar
                     # Adjust these indices (0, 1, 2) based on your actual CSV structure
                     if len(row) >= 3:
-                        labels.append(row[0]) # e.g., '08:00'
+                        labels.append(row[0].strip().split(' ')[1]) # e.g., '08:00'
                         # Convert data points to appropriate numeric types
-                        load_data.append(float(row[1])) # e.g., 1200
-                        solar_data.append(float(row[2])) # e.g., 1600
+                        load_data.append(float(row[1].strip())) # e.g., 1200
+                        solar_data.append(float(row[2].strip())) # e.g., 1600
 
         # Construct the response object
         data = {
@@ -116,7 +116,7 @@ def surveillance(request):
             title='System Alert',
             text=f"⚠️Alert User: State Suspected at the panel at your location is: {result}",
             status=result,
-            timestamp=timezone.now().strftime('%Y-%m-%d %H:%M:%S')
+            timestamp=timezone.localtime(timezone.now()).strftime('%Y-%m-%d %H:%M:%S')
         )
         send_msg(os.getenv("PHONE_NUM"), f"⚠️Alert User: State Suspected at the panel at your location is: {result}")
     return render(request,'surveillance.html',{'user':user, 'result':result})

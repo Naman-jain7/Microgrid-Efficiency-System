@@ -147,7 +147,7 @@
             // Simulating backend response
             try {
             // Fetch data from the Django endpoint
-                const response = await fetch('/api/chart-data/'); 
+                const response = await fetch('/my/api/chart-data/'); 
                 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -183,8 +183,8 @@
 
             // Create Gradients for lines
             let gradientBlue = ctx.createLinearGradient(0, 0, 0, 400);
-            gradientBlue.addColorStop(0, 'rgba(0, 122, 223, 0.5)');
-            gradientBlue.addColorStop(1, 'rgba(0, 122, 223, 0.0)');
+            gradientBlue.addColorStop(0, 'rgba(255, 204, 51, 0.4)');
+            gradientBlue.addColorStop(1, 'rgba(255, 204, 51, 0.05)');
 
 
             new Chart(ctx, {
@@ -196,13 +196,13 @@
                             label: 'Solar (W)',
                             data: data.solar,
                             borderColor: '#ffcc33',
-                            backgroundColor: 'transparent',
+                            backgroundColor: gradientBlue,
                             borderWidth: 2,
                             pointBackgroundColor: '#ffcc33',
                             fill: true,
                             tension: 0.4
                         },
-                        {
+                        /*{
                             label: 'Load (W)',
                             data: data.load,
                             borderColor: '#00d4ff',
@@ -211,7 +211,7 @@
                             pointBackgroundColor: '#00d4ff',
                             fill: true,
                             tension: 0.4
-                        }
+                        } */
                     ]
                 },
                 options: {
