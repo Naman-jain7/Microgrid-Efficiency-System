@@ -7,20 +7,22 @@ from twilio.rest import Client
 
 load_dotenv()
 
-def send_email(email, prediction):
+def send_email(email, content):
     smtp_server = "smtp.gmail.com"
-    sender_email = "nj323875@gmail.com"
+    sender_email = os.getenv("MY_EMAIL")
     smtp_port = 587
-    content=f"Subject: Panel Status\n\nYour panel status is: {prediction}"
     app_password=os.getenv('APP_PASSWORD_FOR_MAIL')
-    
+    if not app_password:
+        print("no app password")
+        raise ValueError("APP_PASSWORD_FOR_MAIL not found in environment")
     server = smtplib.SMTP(smtp_server, smtp_port)
     server.starttls()
-    server.login(sender_email, app_password)
-    server.sendmail(sender_email, email, content)
+    server.login(sender_email, app_password) # type:ignore
+    server.sendmail(sender_email, email, content) # type:ignore
     server.quit()
     
 def send_msg(num, msg):
+    """send whatsapp msg through twilio"""
     ACCOUNT_SID = os.getenv("ACCOUNT_SID")
     AUTH_TOKEN = os.getenv("AUTH_TOKEN")
     FROM_NUMBER = os.getenv("FROM_NUMBER")
@@ -32,3 +34,12 @@ def send_msg(num, msg):
         to=num
     )
     print("message sent!")
+    
+    
+def send_code(email):
+    """sends the code to user through email and returns the value of code"""
+    code = random.randint(1000,9999)
+    content = f"Your verification code to reset password is {code}"
+    send_email(email, content)
+    print("email sent!")
+    return code

@@ -16,28 +16,17 @@ def get_temp():
     api_key = os.getenv("OPENWEATHERMAP_API_KEY")
     
     if not api_key:
-        # Note: If running this outside Django, ensure the environment variable is set.
         return {'error': 'API key missing. Set OPENWEATHERMAP_API_KEY environment variable.'}
-    
-    params = {
-        'q': city,
-        'appid': api_key,
-        'units': 'metric'
-    }
+    params = {'q': city,'appid': api_key,'units': 'metric'}
     
     try:
-        # 1. Make the API request
         response = requests.get(BASE_URL, params=params, timeout=10)
         response.raise_for_status()  # Raise HTTPError for bad responses (4xx or 5xx)
         
-        # 2. Parse JSON response
-        data = response.json()
-        
-        # 3. Extract temperature (will only succeed if BASE_URL is correct)
+        data = response.json()        
         temperature = data.get("main", {}).get("temp")
         
         if temperature is not None:
-            # Return ONLY the temperature (float)
             return temperature
         else:
             return {"error": f"Could not extract temperature data from API response for {city}."}

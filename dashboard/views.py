@@ -71,8 +71,8 @@ def dashboard(request):
     if redirect_response:
         return redirect_response
     
-    temp = round(get_temp(),1)
-    return render(request,'dashboard.html',{'user':user, 'user_name':user.full_name+"'s", 'temp':temp})
+    temp = round(get_temp(),1) # type: ignore
+    return render(request,'dashboard.html',{'user':user, 'user_name':user.full_name+"'s", 'temp':temp}) # type:ignore
 
 def surveillance(request):
     user, redirect_response = verify_login(request)
@@ -126,7 +126,7 @@ def notifications(request):
     if redirect_response:
         return redirect_response
     
-    recent_5 = user.notifications[:5]
+    recent_5 = user.notifications[:5] # type:ignore
     context = {'user':user, 'notifications': recent_5}
     return render(request,'notifications.html', context)
 

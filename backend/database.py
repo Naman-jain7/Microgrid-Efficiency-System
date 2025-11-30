@@ -1,7 +1,9 @@
 from django.contrib.auth.hashers import make_password
+from django.db import DatabaseError
 from users.models import User
 
 def get_user(email:str):
+    """return the user based on given email"""
     try:
         return User.objects.get(email=email)
     except User.DoesNotExist:
@@ -15,7 +17,7 @@ def add_user(**data):
     
     data['password'] = make_password(data['password'])
     user = User.objects.create(**data)
-    return user.id
+    return user.id # type: ignore
 
 def add_notification(user, **data):
     new_notification = {
@@ -29,3 +31,12 @@ def add_notification(user, **data):
     recent_notifications.insert(0, new_notification)
     user.notifications = recent_notifications[:5]
     user.save()
+    
+def update_password(user_id, password):
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        raise DatabaseError("User not found in database")
+    user.password=make_password(password)
+    user.save()
+    return
