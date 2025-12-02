@@ -20,14 +20,16 @@ def add_user(**data):
     return user.id # type: ignore
 
 def add_notification(user, **data):
+    recent_notifications = user.notifications
+    next_id = len(recent_notifications)+1
     new_notification = {
+        "id":next_id,
         "title":data['title'],
         "text":data['text'],
         "status":data['status'],
         "timestamp":data['timestamp'],
     }
     
-    recent_notifications = user.notifications
     recent_notifications.insert(0, new_notification)
     user.notifications = recent_notifications[:5]
     user.save()

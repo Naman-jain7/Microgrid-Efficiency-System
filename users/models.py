@@ -13,9 +13,11 @@ class User(models.Model):
 
     def __str__(self):
         return self.username
-    
 
-
+class Report(models.Model):
+    user=models.ForeignKey(User, on_delete=models.CASCADE)
+    file_name=models.CharField(max_length=255)
+    created_at=models.DateTimeField(auto_now_add=True)
 
 # {
 #     "id": 123,

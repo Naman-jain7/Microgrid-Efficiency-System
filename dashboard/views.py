@@ -16,6 +16,14 @@ import csv
 from ml.cnn.predict import predict_img
 
 LABEL_MAP = {0:'Bird drop', 1:'Clean',2:'Dusty',3:'Electrical Damage',4:'Physical Damage',5:'Snow-Covered'}
+MESSAGES_MAP={
+    0: '⚠️ **Solar Panel Anomaly: Bird Drop Detected.** Efficiency may be temporarily reduced. Natural cleaning is expected, but manual cleaning can resolve it immediately.',
+    1: '✅ **Solar Panel Status: Clean.** Your panel surface is operating under optimal conditions.',
+    2: '🟠 **Solar Panel Anomaly: Dusty Surface.** Significant dust buildup is impacting energy generation. Scheduling a cleaning cycle is recommended to restore full efficiency.',
+    3: '⚡ **CRITICAL Anomaly: Electrical Damage.** A potentially serious electrical fault has been identified. **Immediate inspection by a qualified technician is mandatory** to prevent further damage or safety risks.',
+    4: '🔨 **CRITICAL Anomaly: Physical Damage Detected.** There is evidence of structural or physical damage (e.g., crack, shattered glass). This requires **urgent physical repair or replacement** to ensure safety and function.',
+    5: '❄️ **Solar Panel Anomaly: Snow-Covered.** Energy generation is severely halted due to heavy snow cover. When weather permits, manual removal or allowing natural melt is required.',
+}
 
 IMG_SIZE = (224,224)
 
@@ -114,11 +122,11 @@ def surveillance(request):
         # print(f"Subject: Panel Status\n\nYour panel status is: {result}")
         add_notification(user,
             title='System Alert',
-            text=f"⚠️Alert User: State Suspected at the panel at your location is: {result}",
+            text=MESSAGES_MAP[predicted_class].replace("**",""),
             status=result,
             timestamp=timezone.localtime(timezone.now()).strftime('%Y-%m-%d %H:%M:%S')
         )
-        send_msg(os.getenv("PHONE_NUM"), f"⚠️Alert User: State Suspected at the panel at your location is: {result}")
+        send_msg(os.getenv("PHONE_NUM"), MESSAGES_MAP[predicted_class])
     return render(request,'surveillance.html',{'user':user, 'result':result})
 
 def notifications(request):
