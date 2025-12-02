@@ -4,7 +4,7 @@ from django.utils import timezone
 from users.models import User
 from backend.notification import send_msg
 from backend.database import add_notification
-from backend.utils import get_temp
+from backend.utils import get_temp, generate_status_report
 from django.conf import settings
 
 import os
@@ -120,13 +120,20 @@ def surveillance(request):
         
         result = LABEL_MAP[predicted_class]
         # print(f"Subject: Panel Status\n\nYour panel status is: {result}")
-        add_notification(user,
+        notif = add_notification(user,
             title='System Alert',
             text=MESSAGES_MAP[predicted_class].replace("**",""),
             status=result,
             timestamp=timezone.localtime(timezone.now()).strftime('%Y-%m-%d %H:%M:%S')
         )
-        send_msg(os.getenv("PHONE_NUM"), MESSAGES_MAP[predicted_class])
+        pdf_filename = f"report_{notif['id']}_{user.id}.pdf" # type:ignore
+        generate_status_report(
+            pdf_filename,
+            user_name=user.username, # type:ignore
+            user_email=user.email,     # type:ignore
+            notification_data=notif
+        )
+        send_msg(os.getenv("PHONE_NUM"), "Your pdf is attached here", pdf_filename)
     return render(request,'surveillance.html',{'user':user, 'result':result})
 
 def notifications(request):

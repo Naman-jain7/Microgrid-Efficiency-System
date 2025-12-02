@@ -10,4 +10,4 @@ urlpatterns = [
     path('surveillance/',views.surveillance, name='surveillance'),
     path('notifications/',views.notifications, name='notifications'),
     path('predictions/',views.predictions, name='prediction'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]

@@ -20,8 +20,8 @@ def add_user(**data):
     return user.id # type: ignore
 
 def add_notification(user, **data):
-    recent_notifications = user.notifications
-    next_id = len(recent_notifications)+1
+    recent_notifications = user.notifications or []
+    next_id = len(recent_notifications) + 1
     new_notification = {
         "id":next_id,
         "title":data['title'],
@@ -33,6 +33,7 @@ def add_notification(user, **data):
     recent_notifications.insert(0, new_notification)
     user.notifications = recent_notifications[:5]
     user.save()
+    return new_notification
     
 def update_password(user_id, password):
     try:

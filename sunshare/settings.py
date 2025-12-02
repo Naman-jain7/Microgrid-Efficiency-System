@@ -133,3 +133,5 @@ STATICFILES_DIRS=[
 
 MEDIA_URL='/media/'
 MEDIA_ROOT=BASE_DIR/'media'
+
+DOMAIN="https://b1554a4f6b93.ngrok-free.app"

@@ -4,6 +4,7 @@ import time
 import os
 from dotenv import load_dotenv
 from twilio.rest import Client
+from django.conf import settings
 
 load_dotenv()
 
@@ -21,7 +22,7 @@ def send_email(email, content):
     server.sendmail(sender_email, email, content) # type:ignore
     server.quit()
     
-def send_msg(num, msg):
+def send_msg(num, msg, pdf_filename):
     """send whatsapp msg through twilio"""
     ACCOUNT_SID = os.getenv("ACCOUNT_SID")
     AUTH_TOKEN = os.getenv("AUTH_TOKEN")
@@ -31,7 +32,8 @@ def send_msg(num, msg):
     client.messages.create(
         body=msg,
         from_=FROM_NUMBER,
-        to=num
+        to=num,
+        media_url=f"{settings.DOMAIN}/media/{pdf_filename}"
     )
     print("message sent!")
     
