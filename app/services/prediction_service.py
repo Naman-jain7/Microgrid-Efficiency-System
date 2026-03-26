@@ -1,0 +1,66 @@
+import os
+import numpy as np
+from PIL import Image
+
+from app.services.db_service import add_notification, add_report
+from app.services.storage_service import upload_report_bytes
+from backend.utils import generate_status_report_bytes
+from backend.notification import send_msg
+from ml.cnn.predict import predict_img
+
+LABEL_MAP = {
+    0: "Bird drop",
+    1: "Clean",
+    2: "Dusty",
+    3: "Electrical Damage",
+    4: "Physical Damage",
+    5: "Snow-Covered",
+}
+
+MESSAGES_MAP = {
+    0: "Solar Panel Anomaly: Bird Drop Detected.",
+    1: "Solar Panel Status: Clean.",
+    2: "Solar Panel Anomaly: Dusty Surface.",
+    3: "CRITICAL Electrical Damage.",
+    4: "CRITICAL Physical Damage.",
+    5: "Snow-Covered.",
+}
+
+IMG_SIZE = (224, 224)
+
+
+async def run_prediction_pipeline(image_file, user):
+    img = Image.open(image_file.file).convert("RGB")
+    img = img.resize(IMG_SIZE)
+
+    img_array = np.array(img, dtype=np.float32)
+    img_array = np.expand_dims(img_array, axis=0)
+
+    pred = predict_img(img_array)
+    predicted_class = int(np.argmax(pred, axis=1)[0])
+
+    result = LABEL_MAP[predicted_class]
+    message = MESSAGES_MAP[predicted_class]
+
+    # create notification
+    notif = add_notification(user.id, "System Alert", message, result)
+    notif_data = dict(notif.data[0])
+    notif_id = notif_data["id"]
+
+    pdf_filename = f"{user.id}/{notif_id}.pdf"
+
+    # generate PDF
+    pdf_bytes = generate_status_report_bytes(
+        user_name=user.email, user_email=user.email, notification_data=notif_data
+    )
+
+    # upload
+    file_url = upload_report_bytes(pdf_bytes, pdf_filename)
+
+    # store report
+    add_report(user.id, pdf_filename, file_url)
+
+    # send message
+    send_msg(os.getenv("PHONE_NUM"), f"Download your report: {file_url}")
+
+    return result

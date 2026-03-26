@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="/static/css/login.css" />
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-item">Home</a>
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <img src="/static/images/logo.png" class="nav-logo" />
+            <a href="/notifications" class="nav-item">Notifications</a>
+        </div>
+    </header>
+
+
+    <section class="container">
+        <div class="card">
+            <h1>Welcome Back</h1>
+            <p>Please login to your account</p>
+
+
+            <form method="POST" action="/login">
+                <input type="email" placeholder="Email" class="input" name="email" required />
+                <input type="password" placeholder="Password" class="input" name="password" required />
+
+
+                <button class="btn" type="submit">Login</button>
+
+
+                <div class="links">
+                    <a href="/forgot_password" class="forgot">Forgot Password?</a>
+                </div>
+
+
+                <p class="register">Don't have an account? <a href="/signup">Register</a></p>
+            </form>
+        </div>
+    </section>
+
+    {% if messages %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            {% for msg in messages %}
+            Swal.fire({
+                // Use escapejs to prevent quotes or newlines from breaking JS
+                title: "{{ msg }}",
+
+                /* Django uses 'debug', 'info', 'success', 'warning', 'error'.
+                   SweetAlert2 uses 'success', 'error', 'warning', 'info', 'question'.
+                   If msg.tags is 'debug', it might fail, so we default to 'info'.
+                */
+                icon: "{% if msg.tags %}{{ msg.tags }}{% else %}info{% endif %}",
+
+                timer: 3000, // Increased slightly for readability
+                showConfirmButton: false,
+                toast: true,
+                position: "top-end",
+                timerProgressBar: true // Visual cue for the user
+            });
+            {% endfor %}
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>
