@@ -1,0 +1,47 @@
+using all these points, write a readme file for my project
+
+1. Microgrid-efficiency-system: classify the imgs of solar panels into following categories
+bird-drop, clean, dusty, electrical-damage, physical-damage, snow-covered. UI for making user account(django)
+
+3.
+Run the ngrok server:
+
+```bash
+ngrok http 8000
+```
+Put the https link in .env file for getting messages on whatsapp. Send a "join wait-refer" msg to twilio(on whatsapp) to receive messages
+
+Run the main script:
+
+```bash
+python manage.py runserver 8000
+
+
+
+4.
+data preprocessing
+model training
+django
+
+6.
+dataset: <leave empty here>
+
+<dataset are imgs>
+204 imgs of bird-drop
+205 imgs of clean
+206 imgs of electrical-damage
+205 imgs of physical-damage
+205 imgs of snow-covered
+
+7.
+write yourself
+
+8. model
+model: convnext, tcn
+metrics: ROC, f1 score
+
+10 installation
+write yourself
+
+11 tech stack
+django, python, pandas, numpy, tf
