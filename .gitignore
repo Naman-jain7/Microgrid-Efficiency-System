@@ -1,5 +1,5 @@
 .env
-helper.txt
+helper.md
 __pycache__/
 .venv/
 .ruff_cache/
