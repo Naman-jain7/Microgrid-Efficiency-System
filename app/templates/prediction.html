@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/prediction.css">
+    <link rel="stylesheet" href="../static/css/prediction.css">
 </head>
 
 <body>
@@ -20,7 +20,7 @@
             <a href="/dashboard" class="nav-link" style="color: var(--accent-green); font-weight: bold;">Dashboard</a>
 
             <div class="nav-logo">
-                <img src="/static/images/logo.png" alt="Logo">
+                <img src="../static/images/logo.png" alt="Logo">
             </div>
 
             <a href="/notifications" class="nav-link">Notifications</a>
@@ -75,24 +75,30 @@
 
     <!-- Script to handle Graph Data -->
     <script>
-        // --- Backend Data Placeholder ---
-        // This function should be replaced by a fetch() call to your Django API
         async function fetchGraph() {
-            // Hardcoded simulation of Solar and Load forecast data over time
-            const labels = [
-                '8:00', '8:15', '8:30', '8:45', '9:00',
-                '9:15', '9:30', '9:45', '10:00', '10:15',
-                '10:30', '10:45', '11:00'
-            ];
-
-            const solarForecast = [3268.6316, 2653.3828, 3122.4805, 1577.3728, 6649.1875, 15496.171, 14224.828, 13882.253, 11702.354, 11231.537, 16946.586, 14858.514, 16597.672];
-            const loadForecast = [1500, 1200, 1600, 1200, 1300, 1100, 1400, 1350, 1600, 1400];
-
-            return {
-                labels: labels,
-                solar: solarForecast,
-                load: loadForecast
-            };
+            try {
+                const response = await fetch('/forecast-data');
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.error('Error:', data.error);
+                    return getFallbackData();
+                }
+                
+                return {
+                    labels: data.labels,
+                    solar: data.forecast
+                };
+            } catch (error) {
+                console.error("Could not fetch forecast data:", error);
+                return getFallbackData();
+            }
+        }
+        
+        function getFallbackData() {
+            const labels = ['8:00', '8:15', '8:30', '8:45', '9:00', '9:15', '9:30', '9:45', '10:00', '10:15', '10:30', '10:45'];
+            const solarForecast = [3268.63, 2653.38, 3122.48, 1577.37, 6649.19, 15496.17, 14224.83, 13882.25, 11702.35, 11231.54, 16946.59, 14858.51];
+            return { labels: labels, solar: solarForecast };
         }
 
         // Initialize Chart
@@ -154,10 +160,8 @@
                     scales: {
                         y: {
                             min: 0,
-                            max: 18000,
                             ticks: {
                                 color: '#aaa',
-                                stepSize: 3500,
                                 callback: function (value) { return value === 0 ? '0' : Math.round(value); }
                             },
                             grid: { color: 'rgba(255,255,255,0.1)' }
