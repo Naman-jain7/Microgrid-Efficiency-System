@@ -28,11 +28,11 @@ async def surveillance(
 
     try:
         token = request.cookies.get("access_token")
-        result = await run_prediction_pipeline(image, user, token)
+        result, heatmap = await run_prediction_pipeline(image, user, token)
 
         return templates.TemplateResponse(
             request=request, name="surveillance.html",
-            context={"request": request, "user": user, "result": result},
+            context={"request": request, "user": user, "result": result, "heatmap": heatmap},
         )
 
     except Exception as e:

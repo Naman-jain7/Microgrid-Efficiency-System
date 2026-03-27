@@ -52,6 +52,11 @@
             <!-- Output Section: Original Image & Heatmap -->
             <div class="section-card">
                 <h3>Analysis Results</h3>
+                {% if result %}
+                <div class="status-badge" style="text-align: center; margin-bottom: 20px; font-weight: bold; font-size: 1.2rem; color: var(--accent-green);">
+                    Status: {{ result }}
+                </div>
+                {% endif %}
                 <div class="output-images-container">
                     <div class="output-image-wrapper">
                         <img id="originalImageOutput"
@@ -59,9 +64,14 @@
                             alt="Original Uploaded Image">
                         <p class="output-image-label">Original Image</p>
                     </div>
+                    {% if heatmap %}
                     <div class="output-image-wrapper">
-                        <p class="output-image-label">{{ result }}</p>
+                        <img id="heatmapImageOutput"
+                            src="data:image/jpeg;base64,{{ heatmap }}"
+                            alt="Grad-CAM Heatmap">
+                        <p class="output-image-label">Grad-CAM Analysis</p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
 
