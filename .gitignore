@@ -1,7 +1,10 @@
 .env
 helper.txt
 __pycache__/
-ml/
-media/
+.venv/
+.ruff_cache/
 outputs/
 reports/
+ml/cnn/*.keras
+ml/time_series/*.keras
+ml/time_series/dataset.csv
