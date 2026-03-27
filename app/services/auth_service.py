@@ -17,11 +17,11 @@ def login_user(email: str, password: str):
 
 
 def create_profile(user_id, full_name, username, access_token):
-    client = create_client(SUPABASE_URL, SUPABASE_KEY)
-    client.postgrest.auth(access_token)
+    # Use the existing global supabase client but inject the user's JWT
+    supabase.postgrest.auth(access_token)
 
-    return client.table('profiles').insert({
-        'id':user_id,
-        'full_name':full_name,
-        'username':username
-    }).execute()
+    return (
+        supabase.table("profiles")
+        .insert({"id": user_id, "full_name": full_name, "username": username})
+        .execute()
+    )

@@ -29,7 +29,7 @@ MESSAGES_MAP = {
 IMG_SIZE = (224, 224)
 
 
-async def run_prediction_pipeline(image_file, user):
+async def run_prediction_pipeline(image_file, user, token=None):
     img = Image.open(image_file.file).convert("RGB")
     img = img.resize(IMG_SIZE)
 
@@ -43,7 +43,7 @@ async def run_prediction_pipeline(image_file, user):
     message = MESSAGES_MAP[predicted_class]
 
     # create notification
-    notif = add_notification(user.id, "System Alert", message, result)
+    notif = add_notification(user.id, "System Alert", message, result, token=token)
     notif_data = dict(notif.data[0])
     notif_id = notif_data["id"]
 
@@ -55,12 +55,16 @@ async def run_prediction_pipeline(image_file, user):
     )
 
     # upload
-    file_url = upload_report_bytes(pdf_bytes, pdf_filename)
+    file_url = upload_report_bytes(pdf_bytes, pdf_filename,token=token)
 
     # store report
-    add_report(user.id, pdf_filename, file_url)
+    add_report(user.id, pdf_filename, file_url, token=token)
 
     # send message
-    send_msg(os.getenv("PHONE_NUM"), f"Download your report: {file_url}")
+    send_msg(
+        num=os.getenv("PHONE_NUM"),
+        msg=f"Solar Panel Alert: {result}. Download your report here:",
+        file_url=file_url,
+    )
 
     return result

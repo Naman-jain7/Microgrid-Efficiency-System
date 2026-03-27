@@ -27,7 +27,8 @@ async def surveillance(
         raise HTTPException(status_code=400, detail="Invalid file type")
 
     try:
-        result = await run_prediction_pipeline(image, user)
+        token = request.cookies.get("access_token")
+        result = await run_prediction_pipeline(image, user, token)
 
         return templates.TemplateResponse(
             request=request, name="surveillance.html",

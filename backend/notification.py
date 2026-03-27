@@ -21,23 +21,25 @@ def send_email(email, content):
     server.login(sender_email, app_password) # type:ignore
     server.sendmail(sender_email, email, content) # type:ignore
     server.quit()
-    
-def send_msg(num, msg, pdf_filename):
-    """send whatsapp msg through twilio"""
+
+
+def send_msg(num: str, msg: str, file_url: str = None):
+    """send whatsapp/sms msg through twilio"""
     ACCOUNT_SID = os.getenv("ACCOUNT_SID")
     AUTH_TOKEN = os.getenv("AUTH_TOKEN")
-    FROM_NUMBER = os.getenv("FROM_NUMBER")
-    
+    FROM_NUMBER = os.getenv("FROM_NUMBER")  # e.g., 'whatsapp:+14155238886'
+
     client = Client(ACCOUNT_SID, AUTH_TOKEN)
-    client.messages.create(
-        body=msg,
-        from_=FROM_NUMBER,
-        to=num,
-        media_url=f"{settings.DOMAIN}/media/{pdf_filename}"
+
+    # Twilio requires media_url to be a list if provided
+    media_url = [file_url] if file_url else None
+
+    message = client.messages.create(
+        body=msg, from_=FROM_NUMBER, to=num, media_url=media_url
     )
-    print("message sent!")
-    
-    
+    print(f"Message sent! SID: {message.sid}")
+
+
 def send_code(email):
     """sends the code to user through email and returns the value of code"""
     code = random.randint(1000,9999)
