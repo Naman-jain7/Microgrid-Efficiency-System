@@ -1,6 +1,6 @@
 # Microgrid Efficiency System
 
-A computer vision–based system for classifying solar panel conditions into multiple categories, combined with a Django-based user interface and WhatsApp integration for notifications.
+A computer vision–based system for classifying solar panel conditions into multiple categories, combined with a FastAPI-based REST API and WhatsApp integration for notifications.
 
 ---
 
@@ -14,11 +14,13 @@ This project automates detection by classifying solar panel images into predefin
 
 ## 💡 Demo / Usage
 
-### Run Django Server
+### Run FastAPI Server
 
 ```bash
-python manage.py runserver 8000
+uvicorn app.main:app --reload
 ```
+
+API available at `http://localhost:8000` API docs at `http://localhost:8000/docs`
 
 ---
 
@@ -28,27 +30,28 @@ python manage.py runserver 8000
 ngrok http 8000
 ```
 
-* Copy the generated HTTPS URL
-* Add it to your `.env` file
-* Send **"join wait-refer"** to Twilio WhatsApp sandbox to enable messaging
+- Copy the generated HTTPS URL
+- Add it to your `.env` file
+- Send **"join wait-refer"** to Twilio WhatsApp sandbox to enable messaging
 
 ---
 
 ## Features
 
-* Image classification of solar panels into:
+- Image classification of solar panels into:
+    - bird-drop
+    - clean
+    - dusty
+    - electrical-damage
+    - physical-damage
+    - snow-covered
 
-  * bird-drop
-  * clean
-  * dusty
-  * electrical-damage
-  * physical-damage
-  * snow-covered
-* Deep learning models (ConvNeXt, TCN)
-* Django-based user authentication system
-* WhatsApp integration using Twilio
-* End-to-end ML pipeline from preprocessing to deployment
-* Model explainability using Grad-CAM to visualize decision regions
+- Deep learning models (ConvNeXt, TCN)
+- FastAPI-based REST API
+- Supabase for database and authentication
+- WhatsApp integration using Twilio
+- End-to-end ML pipeline from preprocessing to deployment
+- Model explainability using Grad-CAM to visualize decision regions
 
 ---
 
@@ -56,76 +59,28 @@ ngrok http 8000
 
 ```
 Microgrid-Efficiency-System
-├─ backend
-│  ├─ database.py
-│  ├─ notification.py
-│  └─ utils.py
-├─ dashboard
-│  ├─ admin.py
-│  ├─ apps.py
-│  ├─ migrations
-│  │  └─ __init__.py
-│  ├─ models.py
-│  ├─ tests.py
-│  ├─ urls.py
-│  ├─ views.py
+├─ app
+│  ├─ api
+│  │  └─ routes
+│  ├─ core
+│  │  ├─ auth.py
+│  │  ├─ supabase_db.py
+│  │  └─ config.py
+│  ├─ schemas
+│  ├─ services
+│  │  ├─ auth_service.py
+│  │  ├─ db_service.py
+│  │  ├─ ml_service.py
+│  │  └─ storage_service.py
+│  ├─ main.py
 │  └─ __init__.py
-├─ helper2.txt
-├─ manage.py
+├─ models
+├─ tests
 ├─ README.md
-├─ README2.md
 ├─ requirements.txt
-├─ static
-│  ├─ css
-│  │  ├─ about.css
-│  │  ├─ dashboard.css
-│  │  ├─ forgot_password.css
-│  │  ├─ login.css
-│  │  ├─ notifications.css
-│  │  ├─ prediction.css
-│  │  ├─ reset_password.css
-│  │  ├─ signup.css
-│  │  └─ surveillance.css
-│  └─ images
-│     ├─ city.png
-│     ├─ logo.png
-│     ├─ panel.png
-│     ├─ validation-curve.png
-│     └─ whatsapp-logo.png
-├─ sunshare
-│  ├─ asgi.py
-│  ├─ settings.py
-│  ├─ urls.py
-│  ├─ wsgi.py
-│  └─ __init__.py
-├─ templates
-│  ├─ about.html
-│  ├─ dashboard.html
-│  ├─ forgot_password.html
-│  ├─ home.html
-│  ├─ login.html
-│  ├─ notifications.html
-│  ├─ prediction.html
-│  ├─ reset_password.html
-│  ├─ signup.html
-│  └─ surveillance.html
+├─ .env
 ├─ test_imgs
-│  ├─ bird_test_img.jpg
-│  ├─ clean_test_img.jpg
-│  └─ dirty_test_img.png
-└─ users
-   ├─ admin.py
-   ├─ apps.py
-   ├─ migrations
-   │  ├─ 0001_initial.py
-   │  ├─ 0002_user_notifications.py
-   │  ├─ 0003_report.py
-   │  └─ __init__.py
-   ├─ models.py
-   ├─ tests.py
-   ├─ urls.py
-   ├─ views.py
-   └─ __init__.py
+└─ alembic
 ```
 
 ---
@@ -134,13 +89,11 @@ Microgrid-Efficiency-System
 
 Dataset consists of labeled solar panel images:
 
-* bird-drop: 204 images
-* clean: 205 images
-* electrical-damage: 206 images
-* physical-damage: 205 images
-* snow-covered: 205 images
-
-(Type: Image dataset)
+- bird-drop: 204 images
+- clean: 205 images
+- electrical-damage: 206 images
+- physical-damage: 205 images
+- snow-covered: 205 images
 
 ---
 
@@ -150,22 +103,20 @@ Dataset consists of labeled solar panel images:
 2. Dataset splitting (train/validation/test)
 3. Model training (ConvNeXt / TCN architectures)
 4. Model evaluation using classification metrics
-5. Integration with Django backend
+5. Integration with FastAPI backend
 6. Deployment with WhatsApp notification support
 
 ---
 
 ## Model Details
 
-* Models:
+- Models:
+    - ConvNeXt (for image feature extraction)
+    - Temporal Convolutional Network (TCN)
 
-  * ConvNeXt (for image feature extraction)
-  * Temporal Convolutional Network (TCN)
-
-* Metrics:
-
-  * ROC-AUC
-  * F1 Score
+- Metrics:
+    - ROC-AUC
+    - F1 Score
 
 These models are chosen for their ability to capture spatial (ConvNeXt) and sequential/feature dependencies (TCN).
 
@@ -175,10 +126,10 @@ These models are chosen for their ability to capture spatial (ConvNeXt) and sequ
 
 The system incorporates **Grad-CAM (Gradient-weighted Class Activation Mapping)** to provide visual explanations for model predictions.
 
-* Generates heatmaps highlighting regions of the image influencing the model's decision
-* Helps verify whether predictions are based on actual defects (e.g., dust, damage)
-* Improves transparency and trust in the model's outputs
-* Useful for debugging misclassifications and model validation
+- Generates heatmaps highlighting regions of the image influencing the model's decision
+- Helps verify whether predictions are based on actual defects (e.g., dust, damage)
+- Improves transparency and trust in the model's outputs
+- Useful for debugging misclassifications and model validation
 
 Grad-CAM is applied on the final convolutional layers of the ConvNeXt model to capture spatial importance effectively.
 
@@ -186,10 +137,12 @@ Grad-CAM is applied on the final convolutional layers of the ConvNeXt model to c
 
 ## API / System Interaction
 
-* Users register/login via Django UI
-* Upload solar panel images
-* Model returns predicted class
-* Notifications can be sent via WhatsApp (Twilio integration)
+- REST API built with FastAPI
+- Users register/login via API endpoints
+- Supabase handles authentication (JWT-based)
+- Upload solar panel images via API
+- Model returns predicted class
+- Notifications can be sent via WhatsApp (Twilio integration)
 
 ---
 
@@ -207,30 +160,26 @@ pip install -r requirements.txt
 
 Set up environment variables (`.env`):
 
-* Twilio credentials
-* Ngrok HTTPS URL
-
-Apply migrations:
-
-```bash
-python manage.py migrate
-```
+- Supabase credentials (URL and KEY)
+- Twilio credentials
+- Ngrok HTTPS URL
 
 ---
 
 ## 💻 Tech Stack
 
-* **Primary Languages:** Python 3.12+
-* **Framework/Libraries:** Django, TensorFlow 2.20.0, NumPy, Pandas
-* **Model Architectures:** ConvNeXt, TCN
-* **Build System:** pip
-
+- **Primary Languages:** Python 3.12+
+- **Framework:** FastAPI
+- **Database:** Supabase (PostgreSQL)
+- **Libraries:** TensorFlow 2.20.0, NumPy, Pandas
+- **Model Architectures:** ConvNeXt, TCN
+- **Build System:** pip
 
 ---
 
 ## Future Work
 
-* Real-time video-based inspection
-* Model optimization for edge deployment
-* Dashboard for analytics and monitoring
-* Docker-based deployment
+- Real-time video-based inspection
+- Model optimization for edge deployment
+- Dashboard for analytics and monitoring
+- Docker-based deployment
