@@ -22,13 +22,15 @@ def add_notification(user_id, title, text, status, token=None):
     )
 
 
-def get_notifications(user_id):
+def get_notifications(user_id: str, limit: int = 10, token=None):
+    if token:
+        set_auth(token)
     return (
         supabase.table("notifications")
         .select("*")
         .eq("user_id", user_id)
-        .order("created_at", desc=True)
-        .limit(5)
+        .order("created_at", desc=True)  # Get newest first
+        .limit(limit)  # Only get 10
         .execute()
     )
 

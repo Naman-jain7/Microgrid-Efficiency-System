@@ -11,11 +11,16 @@ templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/notifications", response_class=HTMLResponse)
 def notifications(request: Request, user=Depends(get_current_user)):
-    res = get_notifications(user.id)
+    # Extract token from cookies if get_current_user doesn't provide it
+    token = request.cookies.get("access_token")
 
-    notifications = res.data or []
+    # Update your service call to use the token for RLS
+    res = get_notifications(user.id, limit=10, token=token)
+
+    notifications_list = res.data if res.data else []
 
     return templates.TemplateResponse(
-        request=request, name="notifications.html",
-        context={"request": request, "user": user, "notifications": notifications},
+        request=request,
+        name="notifications.html",
+        context={"request": request, "user": user, "notifications": notifications_list},
     )

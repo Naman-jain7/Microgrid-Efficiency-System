@@ -33,32 +33,18 @@
         <div class="notification-list">
 
             {% for notif in notifications %}
-            {% comment %}
-            The style is set uniformly to the green accent color by removing
-            the hardcoded inline styles (like the orange border/background)
-            and relying on the default CSS classes.
-            {% endcomment %}
             <div class="notification-item">
                 <div class="notification-icon-wrapper">
-                    {% comment %}
-                    Temporary logic to select placeholder image based on status.
-                    You must expand this logic to cover all possible 'status' values.
-                    {% endcomment %}
-                    {% if 'over_voltage' in notif.status or 'Alert' in notif.title %}
-                    <!-- Alert/Critical status -->
-                    <img src="{% static 'images/whatsapp-logo.png' %}" alt="Alert">
-                    {% elif 'drop' in notif.status or 'Obstruction' in notif.title %}
-                    <!-- Obstruction/Bird Drop status -->
-                    <img src="{% static 'images/whatsapp-logo.png' %}" alt="Obstruction">
-                    {% elif 'Load' in notif.title %}
-                    <!-- Load Status -->
-                    <img src="{% static 'images/whatsapp-logo.png' %}" alt="Load">
-                    {% elif 'Forecast' in notif.title %}
-                    <!-- Info/Forecast status -->
-                    <img src="{% static 'images/whatsapp-logo.png' %}" alt="Info">
+                    {% if 'over_voltage' in notif.status or 'Alert' in (notif.title or '') %}
+                    <img src="/static/images/whatsapp-logo.png" alt="Alert">
+                    {% elif 'drop' in notif.status or 'Obstruction' in (notif.title or '') %}
+                    <img src="/static/images/whatsapp-logo.png" alt="Obstruction">
+                    {% elif 'Load' in (notif.title or '') %}
+                    <img src="/static/images/whatsapp-logo.png" alt="Load">
+                    {% elif 'Forecast' in (notif.title or '') %}
+                    <img src="/static/images/whatsapp-logo.png" alt="Info">
                     {% else %}
-                    <!-- Default/Maintenance status -->
-                    <img src="{% static 'images/whatsapp-logo.png' %}" alt="Check">
+                    <img src="/static/images/whatsapp-logo.png" alt="Check">
                     {% endif %}
                 </div>
 
@@ -67,12 +53,10 @@
                     <p class="notification-text">{{ notif.text }}</p>
                 </div>
 
-                {% comment %} Format the ISO timestamp string to YYYY-MM-DD HH:MM:SS {% endcomment %}
-                <span class="notification-timestamp">{{ notif.timestamp }}</span>
+                <span class="notification-timestamp">{{ notif.created_at[:10] if notif.created_at else '' }}</span>
             </div>
-
-            {% empty %}
-            <div class="notification-item" style="border-left: 5px solid #38ef7d;">
+            {% else %}
+            <div class="notification-item" style="border-left: 5px solid #38ef7d; justify-content: center;">
                 <p class="notification-text" style="color: #ccc; text-align: center; width: 100%;">No recent
                     notifications available for display.</p>
             </div>

@@ -21,12 +21,12 @@ LABEL_MAP = {
 }
 
 MESSAGES_MAP = {
-    0: "Solar Panel Anomaly: Bird Drop Detected.",
-    1: "Solar Panel Status: Clean.",
-    2: "Solar Panel Anomaly: Dusty Surface.",
-    3: "CRITICAL Electrical Damage.",
-    4: "CRITICAL Physical Damage.",
-    5: "Snow-Covered.",
+    0: "🐦 Bird droppings detected. May cause hotspots and reduce efficiency—clean the panel soon.",
+    1: "✅ Panel looks great! No issues detected—keep up the good maintenance.",
+    2: "🌫️ Dust buildup detected. This can lower power output—schedule a quick cleaning.",
+    3: "⚠️ CRITICAL: Electrical damage detected! Risk of failure or fire—contact a professional immediately.",
+    4: "⚠️ CRITICAL: Physical damage (cracks/dents) found. Efficiency may drop—repair or replace urgently.",
+    5: "❄️ Snow coverage detected. Blocking sunlight—wait for melting or safely clear it.",
 }
 
 IMG_SIZE = (224, 224)
@@ -37,10 +37,10 @@ async def run_prediction_pipeline(image_file, user, token=None):
     temp_path = "temp_input.jpg"
     with open(temp_path, "wb") as buffer:
         shutil.copyfileobj(image_file.file, buffer)
-    
+
     # Reset file pointer for subsequent use
     image_file.file.seek(0)
-    
+
     img = Image.open(image_file.file).convert("RGB")
     img = img.resize(IMG_SIZE)
 
@@ -56,8 +56,8 @@ async def run_prediction_pipeline(image_file, user, token=None):
     # Grad-CAM heatmap
     heatmap_bytes = get_gradcam_image(temp_path)
     # Convert heatmap bytes to base64
-    heatmap_base64 = base64.b64encode(heatmap_bytes).decode('utf-8')
-    
+    heatmap_base64 = base64.b64encode(heatmap_bytes).decode("utf-8")
+
     # Cleanup
     if os.path.exists(temp_path):
         os.remove(temp_path)
@@ -78,7 +78,7 @@ async def run_prediction_pipeline(image_file, user, token=None):
     )
 
     # upload
-    file_url = upload_report_bytes(pdf_bytes, pdf_filename,token=token)
+    file_url = upload_report_bytes(pdf_bytes, pdf_filename, token=token)
 
     # store report
     add_report(user.id, pdf_filename, file_url, token=token)
