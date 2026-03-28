@@ -15,3 +15,4 @@ pytz
 mlflow-3.10.1
 dagshub-0.6.9
 scikit-learn-1.8.0
+dvc-3.67.0

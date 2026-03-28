@@ -1,14 +1,16 @@
 import dagshub
 import mlflow
-import mlflow.tensorflow
+from mlflow.tensorflow import log_model
+import mlflow.models
 import tensorflow as tf
 import os
 from dotenv import load_dotenv
+import numpy as np
 
 load_dotenv()
 
-REPO_OWNER = os.getenv('DAGSHUB_REPO_OWNER')
-REPO_NAME = os.getenv('DAGSHUB_REPO_NAME')
+REPO_OWNER = os.getenv("DAGSHUB_REPO_OWNER")
+REPO_NAME = os.getenv("DAGSHUB_REPO_NAME")
 
 dagshub.init(repo_owner=REPO_OWNER, repo_name=REPO_NAME, mlflow=True)
 
@@ -30,7 +32,7 @@ def log_cnn_model():
     with mlflow.start_run(run_name="Solar_Panel_CNN_Push"):
         mlflow.log_param("original_file", MODEL_PATH)
 
-        mlflow.tensorflow.log_model(
+        log_model(
             model,
             artifact_path="model",  # Use artifact_path for the internal folder structure
             registered_model_name="Solar_Panel_Classifier",
@@ -42,4 +44,3 @@ def log_cnn_model():
 
 if __name__ == "__main__":
     log_cnn_model()
-
