@@ -11,12 +11,12 @@ _convnext_inner = None
 def get_model():
     global _model, _grad_model, _convnext_inner
     if _model is None:
-        model_path = os.path.join("ml", "cnn", "convnext_best.keras")
+        model_path = os.path.join("ml", "cnn", "convnext_tf_2_19.keras")
         _model = tf.keras.models.load_model(model_path, compile=False)
-        
+
         # Build the shared grad_model once
         _convnext_inner = _model.get_layer("convnext_tiny")
-        
+
         # Identify the last 4D layer
         last_conv_layer_name = None
         for layer in reversed(_convnext_inner.layers):
@@ -24,8 +24,9 @@ def get_model():
                 if len(layer.output.shape) == 4:
                     last_conv_layer_name = layer.name
                     break
-            except Exception: continue
-        
+            except Exception:
+                continue
+
         if not last_conv_layer_name:
             last_conv_layer_name = "layer_normalization"
 
@@ -66,9 +67,13 @@ def display_gradcam(img_path, alpha=0.4):
         conv_outputs, pooled_features = grad_model([x], training=False)
 
         # Complete the forward pass through the outer layers
-        x_final = model.get_layer("global_average_pooling2d")(pooled_features)
-        x_final = model.get_layer("dropout")(x_final, training=False)
-        predictions = model.get_layer("dense")(x_final)
+        # We search for layers by prefix since Keras might append suffixes like '_4'
+        def get_layer_by_prefix(m, prefix):
+            return next(l for l in m.layers if l.name.startswith(prefix))
+
+        x_final = get_layer_by_prefix(model, "global_average_pooling2d")(pooled_features)
+        x_final = get_layer_by_prefix(model, "dropout")(x_final, training=False)
+        predictions = get_layer_by_prefix(model, "dense")(x_final)
 
         pred_index = tf.argmax(predictions[0], axis=-1)
         class_channel = predictions[0, pred_index]

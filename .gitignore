@@ -8,3 +8,5 @@ reports/
 ml/cnn/*.keras
 ml/time_series/*.keras
 ml/time_series/dataset.csv
+
+huggingface_push.py

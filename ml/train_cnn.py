@@ -16,7 +16,7 @@ dagshub.init(repo_owner=REPO_OWNER, repo_name=REPO_NAME, mlflow=True)
 
 
 def log_cnn_model():
-    MODEL_PATH = "ml/cnn/convnext_best.keras"
+    MODEL_PATH = "ml/cnn/convnext_tf_2_19.keras"
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError(f"Model file not found at {MODEL_PATH}")
 
