@@ -9,4 +9,4 @@ ml/cnn/*.keras
 ml/time_series/*.keras
 ml/time_series/dataset.csv
 
-huggingface_push.py
+convnext-solar-panel-defect-classifier-v1/
