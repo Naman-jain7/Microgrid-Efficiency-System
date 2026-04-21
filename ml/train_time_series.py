@@ -17,7 +17,7 @@ dagshub.init(repo_owner=REPO_OWNER, repo_name=REPO_NAME, mlflow=True)
 
 def log_time_series_model():
     # Path to the best model saved during local training
-    MODEL_PATH = "ml/time_series/tcn_model.keras"
+    MODEL_PATH = os.getenv('TS_MODEL_PATH')
 
     if not os.path.exists(MODEL_PATH):    
         raise FileNotFoundError(f"TCN Model file not found at {MODEL_PATH}")

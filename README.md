@@ -1,185 +1,162 @@
-# Microgrid Efficiency System
+# 🔋 Microgrid Efficiency & Solar Health Monitoring System
 
-A computer vision–based system for classifying solar panel conditions into multiple categories, combined with a FastAPI-based REST API and WhatsApp integration for notifications.
+[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow?style=for-the-badge)](https://huggingface.co/naman-jain7/convnext-solar-panel-defect-classifier-v1)
+
+An end-to-end AI-powered system designed to maximize microgrid efficiency through **Solar Panel Defect Classification** (Computer Vision) and **Power Demand Forecasting** (Time Series Analysis). 
+
+Integrated with a high-performance **FastAPI** backend, **Supabase** for secure data management, and **Twilio** for real-time WhatsApp notifications to maintenance teams.
 
 ---
 
-## Problem Statement
+## 🚀 Key Features
 
-Solar panel efficiency is highly sensitive to surface conditions such as dirt, snow, or physical damage. Manual inspection is slow and error-prone.
+### 🖼️ Solar Panel Defect Classification (Computer Vision)
+- **Architecture:** ConvNeXt (State-of-the-art Convolutional Neural Network).
+- **Categories:** Bird-drop, Clean, Dusty, Electrical-damage, Physical-damage, Snow-covered.
+- **Explainability:** Integrated **Grad-CAM** to visualize regions of interest (ROI), ensuring model transparency and trust for maintenance teams.
+- **Weights:** [Hosted on Hugging Face](https://huggingface.co/naman-jain7/convnext-solar-panel-defect-classifier-v1).
 
-This project automates detection by classifying solar panel images into predefined categories, enabling faster maintenance decisions and improved energy efficiency.
+### 📈 Power Demand Forecasting (Time Series)
+- **Architecture:** Temporal Convolutional Network (TCN).
+- **Input:** 96-step sliding window for accurate sequential data capturing.
+- **Goal:** Predict microgrid power demand to optimize energy distribution and storage.
+
+### 🛠️ Production-Ready Backend & Integration
+- **REST API:** Robust endpoints built with FastAPI.
+- **Auth & DB:** Secure JWT-based authentication and PostgreSQL storage via Supabase.
+- **Cloud Registry:** Automated model logging and tracking using **MLflow** and **DagsHub**.
+- **Alerting:** Real-time WhatsApp notifications via Twilio.
+  - *Note:* To receive messages, send "**join wait-refer**" to the Twilio WhatsApp sandbox number.
 
 ---
 
-## 💡 Demo / Usage
+## ⚡ Performance Optimization
 
-### Run FastAPI Server
+One of the core technical achievements of this project is a **55% optimization in training efficiency** for the ConvNeXt model.
+
+| Metric | Baseline | Optimized | Improvement |
+| :--- | :---: | :---: | :---: |
+| **Training Time** | 20 Minutes | **9 Minutes** | **55% Reduction** |
+| **GPU Utilization** | Sub-optimal | **Saturated** | Efficient Hardware Usage |
+| **Batch Strategy** | Standard | Adaptive / Higher | Improved Throughput |
+
+**How it was achieved:**
+- **Pipeline Optimization:** Refined data loading and preprocessing to eliminate CPU bottlenecks.
+- **Batch Size Tuning:** Optimized batch sizes to saturate GPU memory without causing OOM.
+- **Resource Management:** Improved GPU utilization through better memory mapping.
+
+<p align="center">
+  <img src="outputs/convnext/tf_model/training.png" width="45%" alt="Training Metrics" />
+  <img src="outputs/convnext/tf_model/gpu1.png" width="45%" alt="GPU Utilization" />
+</p>
+
+---
+
+## 📊 Model Evaluation
+
+### ConvNeXt Classifier Performance
+The model achieves high precision and recall across all solar defect categories, as shown by the ROC curves and Confusion Matrix below.
+
+<p align="center">
+  <img src="outputs/convnext/tf_model/roc.png" width="45%" alt="ROC Curve" />
+  <img src="outputs/convnext/tf_model/conf_matrix.png" width="45%" alt="Confusion Matrix" />
+</p>
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+graph TD
+    A[Solar Panels / Sensors] -->|Image/Data| B(FastAPI Backend)
+    B --> C{ML Engine}
+    C -->|ConvNeXt| D[Defect Classifier]
+    C -->|TCN| E[Power Forecaster]
+    B --> F[(Supabase DB)]
+    B --> G[Twilio WhatsApp API]
+    G --> H[Maintenance Team Alert]
+    D --> I[Grad-CAM Heatmap]
+```
+
+---
+
+## 📂 Project Structure
 
 ```bash
-uvicorn app.main:app --reload
-```
-
-API available at `http://localhost:8000` API docs at `http://localhost:8000/docs`
-
----
-
-### Expose Server via Ngrok (for WhatsApp integration)
-
-```bash
-ngrok http 8000
-```
-
-- Copy the generated HTTPS URL
-- Add it to your `.env` file
-- Send **"join wait-refer"** to Twilio WhatsApp sandbox to enable messaging
-
----
-
-## Features
-
-- Image classification of solar panels into:
-    - bird-drop
-    - clean
-    - dusty
-    - electrical-damage
-    - physical-damage
-    - snow-covered
-
-- Deep learning models (ConvNeXt, TCN)
-- FastAPI-based REST API
-- Supabase for database and authentication
-- WhatsApp integration using Twilio
-- End-to-end ML pipeline from preprocessing to deployment
-- Model explainability using Grad-CAM to visualize decision regions
-
----
-
-## Project Structure
-
-```
 Microgrid-Efficiency-System
-├─ app
-│  ├─ api
-│  │  └─ routes
-│  ├─ core
-│  │  ├─ auth.py
-│  │  ├─ supabase_db.py
-│  │  └─ config.py
-│  ├─ schemas
-│  ├─ services
-│  │  ├─ auth_service.py
-│  │  ├─ db_service.py
-│  │  ├─ ml_service.py
-│  │  └─ storage_service.py
-│  ├─ main.py
-│  └─ __init__.py
-├─ models
-├─ tests
-├─ README.md
-├─ requirements.txt
-├─ .env
-├─ test_imgs
-└─ alembic
+├── app/                  # FastAPI Application
+│   ├── api/routes        # Router endpoints
+│   ├── core/             # Auth, DB Config, Supabase wrappers
+│   ├── services/         # Business logic (ML, DB, Storage)
+│   ├── schemas/          # Pydantic models
+│   ├── static/           # Static assets
+│   ├── templates/        # HTML templates
+│   └── main.py           # API Entry point
+├── ml/                   # Machine Learning Pipeline
+│   ├── cnn/              # ConvNeXt model architecture
+│   ├── time_series/      # TCN model architecture
+│   ├── train_cnn.py      # Vision training script
+│   └── train_time_series.py  # Time series training script
+├── backend/              # Messaging & Utilities
+│   ├── notification.py   # WhatsApp/Twilio logic
+│   └── utils.py          # Helper functions
+├── test_imgs/            # Sample images for testing
+├── outputs/              # Model results & heatmaps
+├── reports/              # Analysis & PDF reports
+├── hf_push.py            # Hugging Face deployment script
+├── requirements.txt      # Project dependencies
+└── README.md             # Project documentation
 ```
 
 ---
 
-## Dataset
+## 🛠️ Tech Stack
 
-Dataset consists of labeled solar panel images:
-
-- bird-drop: 204 images
-- clean: 205 images
-- electrical-damage: 206 images
-- physical-damage: 205 images
-- snow-covered: 205 images
-
----
-
-## Pipeline Overview
-
-1. Image preprocessing (resizing, normalization, augmentation)
-2. Dataset splitting (train/validation/test)
-3. Model training (ConvNeXt / TCN architectures)
-4. Model evaluation using classification metrics
-5. Integration with FastAPI backend
-6. Deployment with WhatsApp notification support
+- **ML Frameworks:** TensorFlow / Keras, NumPy, Pandas, Scikit-learn
+- **API Backend:** FastAPI, Uvicorn
+- **Database & Auth:** Supabase (PostgreSQL), JWT
+- **Observability:** MLflow, DagsHub
+- **Notifications:** Twilio (WhatsApp API)
+- **Explainability:** OpenCV, Grad-CAM
 
 ---
 
-## Model Details
+## 📥 Getting Started
 
-- Models:
-    - ConvNeXt (for image feature extraction)
-    - Temporal Convolutional Network (TCN)
+### 1. Prerequisites
+- Python 3.12+
+- Hugging Face account (for weights)
+- Twilio & Supabase accounts (for integration)
 
-- Metrics:
-    - ROC-AUC
-    - F1 Score
-
-These models are chosen for their ability to capture spatial (ConvNeXt) and sequential/feature dependencies (TCN).
-
----
-
-## Explainability
-
-The system incorporates **Grad-CAM (Gradient-weighted Class Activation Mapping)** to provide visual explanations for model predictions.
-
-- Generates heatmaps highlighting regions of the image influencing the model's decision
-- Helps verify whether predictions are based on actual defects (e.g., dust, damage)
-- Improves transparency and trust in the model's outputs
-- Useful for debugging misclassifications and model validation
-
-Grad-CAM is applied on the final convolutional layers of the ConvNeXt model to capture spatial importance effectively.
-
----
-
-## API / System Interaction
-
-- REST API built with FastAPI
-- Users register/login via API endpoints
-- Supabase handles authentication (JWT-based)
-- Upload solar panel images via API
-- Model returns predicted class
-- Notifications can be sent via WhatsApp (Twilio integration)
-
----
-
-## Installation
-
+### 2. Installation
 ```bash
-git clone <repo-url>
-cd microgrid-efficiency-system
-
+git clone https://github.com/naman-jain7/Microgrid-Efficiency-System.git
+cd Microgrid-Efficiency-System
 python -m venv venv
-source venv/bin/activate   # On Windows: venv\Scripts\activate
-
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Set up environment variables (`.env`):
+### 3. Model Download
+The pre-trained weights for ConvNeXt and TCN can be downloaded from:
+👉 [Hugging Face Repository](https://huggingface.co/naman-jain7/convnext-solar-panel-defect-classifier-v1)
 
-- Supabase credentials (URL and KEY)
-- Twilio credentials
-- Ngrok HTTPS URL
-
----
-
-## 💻 Tech Stack
-
-- **Primary Languages:** Python 3.12+
-- **Framework:** FastAPI
-- **Database:** Supabase (PostgreSQL)
-- **Libraries:** TensorFlow 2.20.0, NumPy, Pandas
-- **Model Architectures:** ConvNeXt, TCN
-- **Build System:** pip
+### 4. Run the Server
+```bash
+uvicorn app.main:app --reload
+```
+- **API Docs:** `http://localhost:8000/docs`
 
 ---
 
-## Future Work
+## 🔍 Model Explainability (Grad-CAM)
+The system doesn't just provide a label; it explains **why**. Using Grad-CAM, we generate heatmaps on solar panel images to show exactly where the model detected dust, snow, or damage. This is critical for industrial applications where "Black Box" AI is not acceptable.
 
-- Real-time video-based inspection
-- Model optimization for edge deployment
-- Dashboard for analytics and monitoring
-- Docker-based deployment
+---
+
+## 🤝 Contact & Contributions
+Developed by [Naman Jain](https://github.com/naman-jain7).
+Feel free to open an issue or reach out for collaboration on sustainable energy AI!
