@@ -1,10 +1,8 @@
 import smtplib
 import random
-import time
 import os
 from dotenv import load_dotenv
 from twilio.rest import Client
-from django.conf import settings
 
 load_dotenv()
 
