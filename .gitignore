@@ -8,7 +8,6 @@ outputs/
 reports/
 ml/cnn/*.keras
 ml/time_series/*.keras
-ml/time_series/dataset.csv
 
 convnext-solar-panel-defect-classifier-v1/
 
