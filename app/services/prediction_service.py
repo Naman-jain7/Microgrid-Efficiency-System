@@ -1,15 +1,15 @@
+import base64
 import os
+import shutil
+
 import numpy as np
 from PIL import Image
 
 from app.services.db_service import add_notification, add_report
 from app.services.storage_service import upload_report_bytes
-from backend.utils import generate_status_report_bytes
 from backend.notification import send_msg
-from ml.cnn.predict import predict_img, get_gradcam_image
-import shutil
-import base64
-import cv2
+from backend.utils import generate_status_report_bytes
+from ml.cnn.predict import get_gradcam_image, predict_img
 
 LABEL_MAP = {
     0: "Bird drop",

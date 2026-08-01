@@ -1,8 +1,11 @@
-import tensorflow as tf
-import numpy as np
-import cv2
 import os
-from PIL import Image
+
+import cv2
+import numpy as np
+import tensorflow as tf
+from dotenv import load_dotenv
+
+load_dotenv()
 
 _model = None
 _grad_model = None
@@ -11,7 +14,9 @@ _convnext_inner = None
 def get_model():
     global _model, _grad_model, _convnext_inner
     if _model is None:
-        model_path = os.path.join("ml", "cnn", "convnext_tf_2_19.keras")
+        # model_path = os.path.join("ml", "cnn", "convnext_tf_2_19.keras")
+        model_path = os.getenv("CNN_MODEL_PATH")
+
         _model = tf.keras.models.load_model(model_path, compile=False)
 
         # Build the shared grad_model once
@@ -24,7 +29,7 @@ def get_model():
                 if len(layer.output.shape) == 4:
                     last_conv_layer_name = layer.name
                     break
-            except Exception:
+            except Exception:  # noqa: BLE001, S112
                 continue
 
         if not last_conv_layer_name:
@@ -47,7 +52,7 @@ def predict_img(file):
 
 
 def display_gradcam(img_path, alpha=0.4):
-    model, grad_model, convnext_inner = get_model()
+    model, grad_model, _ = get_model()
 
     # Load and Preprocess
     img = tf.keras.preprocessing.image.load_img(img_path, target_size=(224, 224))
@@ -57,7 +62,7 @@ def display_gradcam(img_path, alpha=0.4):
     # 1. Pass through the outer augmentation layer first
     try:
         x = model.get_layer("augmentation")(img_array, training=False)
-    except Exception:
+    except Exception:  # noqa: BLE001
         x = img_array
 
     # 2. Record Gradients

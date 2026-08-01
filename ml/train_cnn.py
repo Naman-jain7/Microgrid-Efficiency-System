@@ -1,11 +1,12 @@
+import os
+
 import dagshub
 import mlflow
-from mlflow.tensorflow import log_model
 import mlflow.models
-import tensorflow as tf
-import os
-from dotenv import load_dotenv
 import numpy as np
+import tensorflow as tf
+from dotenv import load_dotenv
+from mlflow.tensorflow import log_model
 
 load_dotenv()
 
