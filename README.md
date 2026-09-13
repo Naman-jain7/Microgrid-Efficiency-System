@@ -221,9 +221,3 @@ The system doesn't just provide a label; it explains **why**. Using Grad-CAM, we
 - **Model Optimization for Edge:** Convert models using TFLite/ONNX or quantization for deployment on low-power edge devices directly on the microgrid.
 - **Docker-based Deployment:** Fully containerize the application stack for easier cloud orchestration.
 - **Cloud Scaling:** Distribute the ML inference load using cloud-native auto-scaling for the API endpoints.
-
----
-
-## 🤝 Contact & Contributions
-Developed by [Naman Jain](https://github.com/naman-jain7).
-Feel free to open an issue or reach out for collaboration on sustainable energy AI!
