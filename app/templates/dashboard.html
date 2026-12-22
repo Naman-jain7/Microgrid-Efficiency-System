@@ -125,7 +125,9 @@
                 <!-- Weather / Prediction Nav Button -->
                 <div class="nav-card" style="height: 100%;" onclick="window.location.href='/predictions'">
                     <div>
-                        <div class="weather-temp">{{ temp }}&deg;C</div>
+                    <div class="weather-temp">
+                        {% if temp is not none %}{{ temp }}&deg;C{% else %}N/A{% endif %}
+                    </div>
                         <p class="weather-sub">Weather Forecasting & Energy Prediction</p>
                     </div>
                     <div style="margin-top: 20px;">

@@ -11,7 +11,8 @@ templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, user=Depends(get_current_user)):
-    temp = round(get_temp(), 1)
+    temperature = get_temp()
+    temp = round(temperature, 1) if isinstance(temperature, (int, float)) else None
 
     return templates.TemplateResponse(
         request=request, name="dashboard.html",
