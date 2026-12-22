@@ -1,14 +1,21 @@
-.env
-helper.md
-
-__pycache__/
-.venv/
-.ruff_cache/
-outputs/
+# my folders
+personal/
 reports/
-ml/cnn/*.keras
-ml/time_series/*.keras
+outputs/
 
+# my files
+.env
+*.keras
+
+# tools
+graphify-out/
+
+# hf
 convnext-solar-panel-defect-classifier-v1/
 
-sunshare.zip
+# standard python
+.venv/
+
+__pycache__/
+.ruff_cache/
+*.egg-info/

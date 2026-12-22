@@ -217,7 +217,6 @@ The system doesn't just provide a label; it explains **why**. Using Grad-CAM, we
 ---
 
 ## 🚀 Future Work
-- **Real-time Video-based Inspection:** Extend image classification to continuous video streams from drone footage.
 - **Model Optimization for Edge:** Convert models using TFLite/ONNX or quantization for deployment on low-power edge devices directly on the microgrid.
 - **Docker-based Deployment:** Fully containerize the application stack for easier cloud orchestration.
 - **Cloud Scaling:** Distribute the ML inference load using cloud-native auto-scaling for the API endpoints.
