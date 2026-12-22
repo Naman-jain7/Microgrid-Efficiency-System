@@ -14,8 +14,17 @@ def signup_page(request: Request):
 
 
 @router.post("/signup")
-def signup(fullname: str = Form(...),username: str = Form(...),email: str = Form(...),password: str = Form(...),):
-    res = signup_user(email, password)
+def signup(
+    fullname: str = Form(...),
+    username: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    confirm_password: str = Form(...),
+):
+    if password != confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match")
+
+    res = signup_user(email, password, fullname.strip(), username.strip())
 
     if not res.user:
         raise HTTPException(status_code=400, detail="Signup failed")
@@ -45,14 +54,15 @@ def login(email: str = Form(...), password: str = Form(...)):
     # create profile if not exists
     from app.services.db_service import get_profile
 
-    profile = get_profile(user_id)
+    profile = get_profile(user_id, access_token)
 
     if not profile.data:
+        user_metadata = res.user.user_metadata or {}
         create_profile(
             user_id,
-            "User",                  # temp name
-            "user_" + user_id[:5],  # temp username
-            access_token
+            user_metadata.get("full_name") or "User",
+            user_metadata.get("username") or "user_" + user_id[:5],
+            access_token,
         )
 
     response = RedirectResponse(url="/dashboard", status_code=303)

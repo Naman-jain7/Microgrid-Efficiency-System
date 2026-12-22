@@ -1,24 +1,20 @@
-from io import BytesIO
-
-from app.core.supabase_db import supabase
+from app.core.supabase_db import create_user_client
 
 
 # In your storage service file
-def upload_report_bytes(file_bytes: bytes, file_name: str, token: str = None):
+def upload_report_bytes(file_bytes: bytes, file_name: str, token: str):
     try:
-        # CRITICAL: If a token is provided, authenticate the request
-        if token:
-            supabase.auth.set_session(token, "")
+        user_supabase = create_user_client(token)
 
         # Upload raw bytes directly
-        supabase.storage.from_("reports").upload(
+        user_supabase.storage.from_("reports").upload(
             path=file_name,
             file=file_bytes,
             file_options={"content-type": "application/pdf", "upsert": "true"},
         )
 
         # Generate signed URL
-        res = supabase.storage.from_("reports").create_signed_url(file_name, 3600)
+        res = user_supabase.storage.from_("reports").create_signed_url(file_name, 3600)
 
         if not res or "signedURL" not in res:
             raise Exception("Failed to generate signed URL")

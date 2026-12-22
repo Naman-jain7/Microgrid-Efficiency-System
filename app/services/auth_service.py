@@ -1,12 +1,11 @@
-from app.core.supabase_db import supabase
-from supabase import create_client
-import os
+from app.core.supabase_db import create_user_client, supabase
 
-SUPABASE_URL = os.getenv('SUPABASE_URL')
-SUPABASE_KEY = os.getenv('SUPABASE_ANON_KEY')
-
-def signup_user(email: str, password: str):
-    res = supabase.auth.sign_up({"email": email, "password": password})
+def signup_user(email: str, password: str, full_name: str, username: str):
+    res = supabase.auth.sign_up({
+        "email": email,
+        "password": password,
+        "options": {"data": {"full_name": full_name, "username": username}},
+    })
     return res
 
 
@@ -17,11 +16,10 @@ def login_user(email: str, password: str):
 
 
 def create_profile(user_id, full_name, username, access_token):
-    # Use the existing global supabase client but inject the user's JWT
-    supabase.postgrest.auth(access_token)
+    user_supabase = create_user_client(access_token)
 
     return (
-        supabase.table("profiles")
+        user_supabase.table("profiles")
         .insert({"id": user_id, "full_name": full_name, "username": username})
         .execute()
     )
